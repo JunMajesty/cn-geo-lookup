@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中国地理速查 · 省级行政区数据</title>
+  <meta name="description" content="中国 34 个省级行政区面积、人口、地貌与特色速查，支持搜索与多维排序。">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;background:#f6f4ef;color:#2b2721}
+    header{background:linear-gradient(160deg,#4a3f2c,#6d5a3c);color:#f5eddc;padding:52px 22px 44px;text-align:center}
+    header h1{margin:0 0 10px;font-size:36px;letter-spacing:5px}
+    header p{margin:0 auto;max-width:640px;line-height:1.9;color:#e0d3ba;font-size:15px}
+    .wrap{max-width:1060px;margin:-24px auto 0;padding:24px 22px 70px}
+    .panel{background:#fff;border:1px solid #e4ddcd;border-radius:12px;padding:22px;box-shadow:0 8px 22px rgba(90,70,40,.07)}
+    .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+    .bar input{flex:1;min-width:180px;padding:11px 14px;border:1px solid #d6cdb8;border-radius:8px;font-size:15px}
+    .bar input:focus{outline:none;border-color:#8a6a3f}
+    .bar select{padding:11px 12px;border:1px solid #d6cdb8;border-radius:8px;font-size:14px;background:#fff}
+    .bar button{padding:11px 22px;background:#8a6a3f;color:#fff;border:0;border-radius:8px;font-size:15px;cursor:pointer}
+    .bar button:hover{background:#6b4f2f}
+    .cnt{font-size:12.5px;color:#8d8271}
+    .tblwrap{overflow-x:auto;margin-top:16px}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th{background:#4a3f2c;color:#f5eddc;padding:12px 10px;text-align:left;font-size:13px;white-space:nowrap;cursor:pointer;user-select:none}
+    th:hover{background:#5d4f38}
+    td{padding:11px 10px;border-bottom:1px solid #efe9dd;vertical-align:top}
+    tr:hover td{background:#faf7f0}
+    .prov{font-weight:700;color:#3f3728;white-space:nowrap}
+    .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .feat{color:#5f5747;line-height:1.75;font-size:13px;min-width:220px}
+    .tag{display:inline-block;background:#efe7d5;color:#7a6742;font-size:12px;padding:2px 8px;border-radius:12px}
+    .bar2{display:flex;gap:16px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+    .stat{background:#fff;border:1px solid #e4ddcd;border-radius:10px;padding:16px 26px;text-align:center}
+    .stat b{display:block;font-size:26px;color:#8a6a3f}
+    .stat span{font-size:12.5px;color:#8d8271}
+    footer{max-width:1060px;margin:0 auto;padding:0 22px 50px;font-size:12.5px;color:#8d8271;line-height:1.9}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>中国地理速查</h1>
+    <p>三十四个省级行政区的面积、人口、地貌位置与代表性地物，一页之内查完。点表头可排序，关键词支持名称、地貌与特色检索。</p>
+  </header>
+
+  <div class="wrap">
+    <div class="panel">
+      <div class="bar">
+        <input type="text" id="q" placeholder="搜索省份、地貌或特色，如 四川 / 喀斯特 / 大熊猫" oninput="run()">
+        <select id="sort" onchange="run()">
+          <option value="name">按名称</option>
+          <option value="area">按面积（降序）</option>
+          <option value="pop">按人口（降序）</option>
+          <option value="density">按人口密度（降序）</option>
+        </select>
+        <button onclick="run()">查询</button>
+      </div>
+      <div class="cnt" id="cnt">—</div>
+      <div class="tblwrap">
+        <table>
+          <thead><tr>
+            <th onclick="run()">省级行政区</th>
+            <th>行政中心</th>
+            <th class="num" onclick="run()">面积 (km²)</th>
+            <th class="num" onclick="run()">常住人口 (万)</th>
+            <th class="num" onclick="run()">密度 (人/km²)</th>
+            <th>地貌位置</th>
+            <th>代表性地物</th>
+          </tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    面积为陆域面积口径，省级行政区合计约 960 万平方公里。人口为近年常住人口统计口径量级，用于横向比较而非精确引用；密集区显著高于全国平均（约 140 人/km²）。
+  </footer>
+
+  <script>
+    const GEO = [{"p": "北京市", "cap": "北京", "area": 16410, "pop": 2184, "geo": "华北平原北端", "feat": "全国政治文化中心；世界遗产占 7 项，居全国之首"}, {"p": "天津市", "cap": "天津", "area": 11946, "pop": 1363, "geo": "渤海湾西岸", "feat": "北方重要港口城市，海河入海口"}, {"p": "河北省", "cap": "石家庄", "area": 188800, "pop": 7393, "geo": "华北平原与太行山", "feat": "环抱京津，长城与承德避暑山庄所在地"}, {"p": "山西省", "cap": "太原", "area": 156700, "pop": 3480, "geo": "黄土高原东部", "feat": "煤炭资源大省，五台山与云冈石窟所在地"}, {"p": "内蒙古自治区", "cap": "呼和浩特", "area": 1183000, "pop": 2405, "geo": "内蒙古高原", "feat": "东西跨度最长的省区，占全国国土面积约八分之一"}, {"p": "辽宁省", "cap": "沈阳", "area": 148600, "pop": 4109, "geo": "辽东丘陵与辽河平原", "feat": "东北唯一沿海省份，沈阳故宫为世界遗产"}, {"p": "吉林省", "cap": "长春", "area": 187400, "pop": 2339, "geo": "东北平原西部", "feat": "高句丽王城王陵分布地，长白山在境内"}, {"p": "黑龙江省", "cap": "哈尔滨", "area": 473000, "pop": 3062, "geo": "东北平原北部", "feat": "中国纬度最高省份，黑龙江、松花江、乌苏里江在此汇流"}, {"p": "江苏省", "cap": "南京", "area": 107200, "pop": 8526, "geo": "长江下游平原", "feat": "中国人口最多省份之一，京杭运河穿省而过"}, {"p": "浙江省", "cap": "杭州", "area": 105500, "pop": 6577, "geo": "浙闽丘陵与太湖平原", "feat": "海岸线曲折，岛屿最多省份；西湖为世界文化景观"}, {"p": "安徽省", "cap": "合肥", "area": 140100, "pop": 6127, "geo": "江淮之间", "feat": "黄山、九华山所在地，长江与淮河穿境"}, {"p": "福建省", "cap": "福州", "area": 124000, "pop": 4188, "geo": "东南沿海", "feat": "鼓浪屿为世界遗产，森林覆盖率全国最高"}, {"p": "江西省", "cap": "南昌", "area": 166900, "pop": 4515, "geo": "江南丘陵", "feat": "庐山、三清山、龙虎山、井冈山所在地"}, {"p": "山东省", "cap": "济南", "area": 157100, "pop": 10153, "geo": "华北平原东部", "feat": "人口破亿的大省，泰山与曲阜孔庙孔府孔林在此"}, {"p": "河南省", "cap": "郑州", "area": 167000, "pop": 9815, "geo": "中原平原", "feat": "中原腹地，嵩山少林寺与龙门石窟所在地"}, {"p": "湖北省", "cap": "武汉", "area": 185900, "pop": 5775, "geo": "江汉平原", "feat": "千湖之省，神农架世界自然遗产在此"}, {"p": "湖南省", "cap": "长沙", "area": 211800, "pop": 6568, "geo": "洞庭湖平原与湘南山地", "feat": "武陵源、张家界世界自然遗产所在省"}, {"p": "广东省", "cap": "广州", "area": 179800, "pop": 12706, "geo": "珠江三角洲", "feat": "中国经济第一大省，开平碉楼为世界遗产"}, {"p": "广西壮族自治区", "cap": "南宁", "area": 236700, "pop": 5027, "geo": "广西喀斯特高原", "feat": "喀斯特地貌集中分布区，桂林山水甲天下"}, {"p": "海南省", "cap": "海口", "area": 35200, "pop": 1043, "geo": "海南岛", "feat": "中国最南省份，管辖海域面积最广"}, {"p": "重庆市", "cap": "重庆", "area": 824000, "pop": 3191, "geo": "四川盆地东部", "feat": "中国面积最大的直辖市，喀斯特与长江三峡所在"}, {"p": "四川省", "cap": "成都", "area": 486000, "pop": 8368, "geo": "四川盆地与川西高原", "feat": "自然遗产占 3 项居全国首位，大熊猫栖息地、黄龙、九寨沟在此"}, {"p": "贵州省", "cap": "贵阳", "area": 176200, "pop": 3856, "geo": "云贵高原", "feat": "梵净山世界自然遗产，苗族侗族文化与鼓楼群"}, {"p": "云南省", "cap": "昆明", "area": 394000, "pop": 4673, "geo": "云贵高原西部", "feat": "自然遗产占 3 项，三江并流、南方喀斯特、红河哈尼梯田在此"}, {"p": "西藏自治区", "cap": "拉萨", "area": 1202800, "pop": 364, "geo": "青藏高原", "feat": "面积最大的省区，珠穆朗玛峰与布达拉宫所在地"}, {"p": "陕西省", "cap": "西安", "area": 205600, "pop": 3952, "geo": "关中平原与秦岭", "feat": "十三朝古都所在，秦始皇陵兵马俑与丝绸之路起点"}, {"p": "甘肃省", "cap": "兰州", "area": 166700, "pop": 2499, "geo": "河西走廊", "feat": "丝绸之路必经之地，敦煌莫高窟在此"}, {"p": "青海省", "cap": "西宁", "area": 722300, "pop": 594, "geo": "青藏高原东北部", "feat": "三江源与可可西里世界自然遗产，长江黄河发源地"}, {"p": "宁夏回族自治区", "cap": "银川", "area": 66200, "pop": 728, "geo": "宁夏平原", "feat": "黄河富灌溉之利，西夏陵 2025 年列入世界遗产"}, {"p": "新疆维吾尔自治区", "cap": "乌鲁木齐", "area": 1664900, "pop": 2598, "geo": "天山山脉与准噶尔盆地", "feat": "面积最大的省区，天山世界自然遗产与丝绸之路要冲"}, {"p": "台湾省", "cap": "台北", "area": 36000, "pop": 2340, "geo": "中国东南沿海岛屿", "feat": "中国第一大岛，阿里山与日月潭为著名景点"}, {"p": "香港特别行政区", "cap": "香港", "area": 1100, "pop": 750, "geo": "珠江口东侧", "feat": "世界遗产\"历史城区\"，1997 年回归祖国"}, {"p": "澳门特别行政区", "cap": "澳门", "area": 33, "pop": 68, "geo": "珠江口西侧", "feat": "世界面积最小行政区，2005 年列入世界遗产"}];
+    let dir = 1;
+    function run() {
+      const q = document.getElementById('q').value.trim();
+      const sort = document.getElementById('sort').value;
+      let list = GEO.slice();
+      if (q) list = list.filter(g =>
+        g.p.indexOf(q) >= 0 || g.cap.indexOf(q) >= 0 || g.geo.indexOf(q) >= 0 || g.feat.indexOf(q) >= 0);
+      if (sort === 'name') list.sort((a,b) => a.p.localeCompare(b.p,'zh'));
+      else if (sort === 'area') list.sort((a,b) => b.area - a.area);
+      else if (sort === 'pop') list.sort((a,b) => b.pop - a.pop);
+      else if (sort === 'density') list.sort((a,b) => (b.pop/b.area) - (a.pop/a.area));
+      document.getElementById('cnt').textContent = '显示 ' + list.length + ' / ' + GEO.length + ' 个省级行政区';
+      document.getElementById('tb').innerHTML = list.map(g =>
+        `<tr>
+          <td class="prov">${g.p}</td>
+          <td>${g.cap}</td>
+          <td class="num">${g.area.toLocaleString()}</td>
+          <td class="num">${g.pop.toLocaleString()}</td>
+          <td class="num">${(g.pop*10000/g.area).toFixed(1)}</td>
+          <td><span class="tag">${g.geo}</span></td>
+          <td class="feat">${g.feat}</td>
+        </tr>`).join('');
+    }
+    run();
+  </script>
+</body>
+</html>
